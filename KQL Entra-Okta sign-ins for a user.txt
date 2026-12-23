@@ -1,0 +1,28 @@
+// Query Log Analytics SigninLogs and OktaV2_CL tables for related interactive sign-in activity.
+// Set the upn of the user you are looking for.
+// Adjust the lookback time as needed.
+
+let upn = "USER@domain.com";
+let lookback = 24h;
+let entra = SigninLogs
+| where TimeGenerated > ago(lookback)
+| where UserPrincipalName =~ upn
+| project TimeGenerated,
+    Source = "Entra-Interactive",
+    Event = AppDisplayName,
+    Result = iff(ResultType == "0", "SUCCESS", "FAILURE"),
+    Reason = strcat(ResultType, " ", ResultDescription),
+    IPAddress, ClientApp = ClientAppUsed, UserAgent;
+let okta = OktaV2_CL
+| where TimeGenerated > ago(lookback)
+| where OriginalActorAlternateId =~ upn or ActorUsername =~ upn
+| project TimeGenerated,
+    Source = "Okta",
+    Event = EventOriginalType,
+    Result = EventResult,
+    Reason = iff(isempty(EventOriginalResultDetails), OriginalOutcomeResult, strcat(OriginalOutcomeResult, " | ", EventOriginalResultDetails)),
+    IPAddress = SrcIpAddr,
+    ClientApp = strcat(ActingAppName, " | ", SrcDvcOs),
+    UserAgent = HttpUserAgent;
+union entra, okta
+| sort by TimeGenerated asc

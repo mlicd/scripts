@@ -1,5 +1,5 @@
 # Scripts and Resources
-### Contents
+### Scripts
 
 * [**ADAccountReport.ps1**](ADAccountReport.ps1) - Traverse your Active Directory domain starting at a search base DN of your choice, and output a CSV file of user account information.
 * [**Get-EntraEnterpriseAppInventory.ps1**](Get-EntraEnterpriseAppInventory.ps1) - Export a CSV report of Entra Enterprise Apps (service principals) by where the application object lives,
